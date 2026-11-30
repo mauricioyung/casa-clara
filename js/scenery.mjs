@@ -82,6 +82,7 @@ export function buildHouse(T, scene) {
     tile.castShadow = false;
   }
   box(stone, 1, -0.04, 6.75, 2, 0.07, 1.5);
+  for (let z = 7.73; z <= 9.5; z += 0.56) box(stone, 1, -0.054, z, 1.82, 0.077, 0.48);
   box(gravel, 0, -0.22, -1, 22, 0.12, 24);
 
   function segment(wall, a, b, finish, y, h, thickness, group = scene) {
@@ -93,9 +94,21 @@ export function buildHouse(T, scene) {
   }
   for (const wall of walls) {
     const group = (wall.at === 6 && wall.axis === 'x') || (wall.at === 7.5 && wall.axis === 'z') ? cutaway : scene;
-    for (const [a, b] of solidSections(wall)) {
+    const windows = wall.windows ?? [];
+    const cuts = [...wall.gaps, ...windows].sort(([a], [b]) => a - b);
+    for (const [a, b] of solidSections({ ...wall, gaps: cuts })) {
       segment(wall, a, b, wall.glass ? glass : cream, wall.height / 2, wall.height, wall.glass ? 0.048 : 0.18, group);
       if (!wall.glass) segment(wall, a, b, wood, 0.075, 0.15, 0.208, group);
+    }
+    for (const [a, b, sill, head] of windows) {
+      segment(wall, a, b, cream, sill / 2, sill, 0.18, group);
+      segment(wall, a, b, wood, 0.075, 0.15, 0.208, group);
+      segment(wall, a, b, cream, (head + wall.height) / 2, wall.height - head, 0.18, group);
+      segment(wall, a, b, glass, (sill + head) / 2, head - sill, 0.035, group);
+      for (const y of [sill, head]) segment(wall, a, b, graphite, y, 0.055, 0.19, group);
+      for (const x of [a, (a + b) / 2, b]) {
+        segment(wall, x - 0.025, x + 0.025, graphite, (sill + head) / 2, head - sill, 0.19, group);
+      }
     }
     for (const [a, b, clearHeight] of wall.gaps) {
       const opening = clearHeight ?? (wall.glass ? 3.05 : 2.5);
@@ -310,6 +323,54 @@ export function buildHouse(T, scene) {
       leaf.rotation.z = Math.sin(j + x) * 0.65;
     }
   }
+
+  // Side planting joins the north courtyard to the two beds framing the south entrance.
+  for (const x of [-8.92, 8.92]) box(lawn, x, -0.076, -0.3, 2.83, 0.14, 19.37);
+  box(lawn, -4.22, -0.076, 7.83, 8.04, 0.14, 3.65);
+  box(lawn, 5.22, -0.076, 7.83, 6.04, 0.14, 3.65);
+
+  function understory(x, z, size, phase) {
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3 + phase;
+      const leaf = soft(foliage[(i + phase) % 4], x + Math.cos(angle) * size * 0.28,
+        size * (0.24 + (i % 3) * 0.07), z + Math.sin(angle) * size * 0.28,
+        size * 0.27, size * (0.63 - (i % 2) * 0.12), size * 0.29);
+      leaf.rotation.set(-Math.sin(angle) * 0.88, angle, Math.cos(angle) * 0.88);
+    }
+  }
+
+  function gardenTree(x, z, height, phase) {
+    line(wood, [x, 0, z], [x - 0.12, height * 0.68, z], height * 0.065);
+    for (let i = 0; i < 5; i++) {
+      const angle = i * 2.4 + phase;
+      const bx = x + Math.cos(angle) * height * 0.19;
+      const bz = z + Math.sin(angle) * height * 0.19;
+      const by = height * (0.67 + (i % 3) * 0.077);
+      line(wood, [x - 0.08, height * 0.48, z], [bx, by, bz], height * 0.028);
+      soft(foliage[(i + phase) % 4], bx, by + 0.08, bz, height * 0.45, height * 0.28, height * 0.41);
+      soft(foliage[(i + 1 + phase) % 4], bx + 0.12, by + 0.24, bz - 0.09,
+        height * 0.34, height * 0.22, height * 0.34);
+    }
+  }
+
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 26; i++) {
+      const z = -9.28 + i * 0.72;
+      understory(side * (8.58 + (i % 3) * 0.48), z, 0.74 + (i % 4) * 0.23, i);
+    }
+    for (const [i, z] of [-7.4, -1.72, 2.78, 6.74].entries()) {
+      gardenTree(side * (9.08 + (i % 2) * 0.43), z, (side < 0 ? 3.9 : 3.12) + (i % 2) * 0.4, i);
+    }
+  }
+  for (const [left, right] of [[-7.55, -0.57], [2.57, 7.55]]) {
+    for (let i = 0; i < 13; i++) {
+      const x = left + i * (right - left) / 12;
+      understory(x, 6.78 + (i % 3) * 0.87, 0.7 + (i % 4) * 0.22, i);
+    }
+  }
+  gardenTree(-2.25, 8.3, 2.9, 2);
+  gardenTree(-0.76, 7.18, 2.36, 3);
+  gardenTree(4.47, 8.43, 2.76, 1);
 
   const hemisphere = new T.HemisphereLight(0xeceaff, 0xb79c75, 2.4);
   const sun = new T.DirectionalLight(0xffe6c2, 2.1);

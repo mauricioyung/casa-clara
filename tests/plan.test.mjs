@@ -50,3 +50,17 @@ test('only the approved spans widen and the laboratory keeps its partitions', ()
     assert.ok(Math.hypot(stop.x - start.x, stop.z - start.z) < 0.5);
   }
 });
+
+test('garden windows provide views without adding walkable exits', () => {
+  const glazing = walls.filter(wall => wall.windows);
+  assert.deepEqual(glazing.map(({ axis, at }) => [axis, at]), [['x', 6], ['z', -7.5], ['z', 7.5]]);
+  for (const wall of glazing) {
+    for (const [a, b, sill, head] of wall.windows) {
+      assert.ok(a >= wall.start && a < b && b <= wall.end && sill > 0 && sill < head && head < wall.height);
+      assert.ok(wall.gaps.every(([left, right]) => b <= left || a >= right));
+    }
+  }
+  assert.ok(move({ x: -6.5, z: 1.36 }, -2, 0).x >= -7.2);
+  assert.ok(move({ x: 6.9, z: 5 }, 2, 0).x <= 7.2);
+  assert.ok(move({ x: -0.72, z: 5.25 }, 0, 2).z <= 5.7);
+});

@@ -1,9 +1,9 @@
 export const rooms = {
   office: { name: 'Executivo', bounds: [-7.5, 1.5, -6, 0], height: 5.4, shot: [-1.85, -0.6, -4.8, -5.4, 0.105], color: '#cdb99b' },
   library: { name: 'Biblioteca', bounds: [1.5, 7.5, -6, 0], height: 5.4, shot: [4, -0.85, 5.8, -5.1, 0.055], color: '#d7cbb5' },
-  lounge: { name: 'Lounge', bounds: [-7.5, -1.5, 0, 6], height: 3, shot: [-3.2, 4.9, -4.4, -4.3], color: '#b4bba5' },
-  lab: { name: 'Laboratório', bounds: [-1.5, 3.5, 0, 6], height: 3, shot: [-0.75, 1.1, 1.5, 5.4], color: '#c4cbc0' },
-  cafe: { name: 'Café', bounds: [3.5, 7.5, 0, 6], height: 3, shot: [4.25, 5.25, 5.56, -4.6], color: '#d0bda1' },
+  lounge: { name: 'Lounge', bounds: [-7.5, -1.5, 0, 6], height: 3, shot: [-3.2, 4.9, -7.25, 0.85], color: '#b4bba5' },
+  lab: { name: 'Laboratório', bounds: [-1.5, 3.5, 0, 6], height: 3, shot: [-0.75, 1.1, 0.35, 5.4], color: '#c4cbc0' },
+  cafe: { name: 'Café', bounds: [3.5, 7.5, 0, 6], height: 3, shot: [4.05, 5.48, 7.25, 1.4], color: '#d0bda1' },
   garden: { name: 'Jardim', bounds: [-7.5, 7.5, -10, -6], shot: [-6.45, -6.65, 1.55, -8.5, 0.205], color: '#94a687' },
 };
 
@@ -11,12 +11,13 @@ export const tour = ['lab', 'lounge', 'office', 'garden', 'library', 'cafe'];
 
 // Each gap has a start, end and, for unframed openings, a clear height in metres.
 export const walls = [
-  { axis: 'x', at: 6, start: -7.5, end: 7.5, height: 3, gaps: [[0, 2]] },
+  { axis: 'x', at: 6, start: -7.5, end: 7.5, height: 3, gaps: [[0, 2]], windows: [[-1.23, -0.21, 1.02, 2.48]] },
   { axis: 'x', at: 0, start: -7.5, end: 7.5, height: 5.4, gaps: [[-6.8, -2.15, 3], [-0.5, 1], [3.86, 7.12, 3]] },
   { axis: 'x', at: -6, start: -7.5, end: 7.5, height: 5.4, gaps: [[-5.55, -2.5], [2.5, 5.5]], glass: true },
   ...[-7.5, 7.5].flatMap(at => [
     { axis: 'z', at, start: -6, end: 0, height: 5.4, gaps: [] },
-    { axis: 'z', at, start: 0, end: 6, height: 3, gaps: [] },
+    { axis: 'z', at, start: 0, end: 6, height: 3, gaps: [],
+      windows: at < 0 ? [[1.28, 4.72, 1.15, 2.62]] : [[3.38, 5.57, 1.1, 2.6]] },
   ]),
   { axis: 'z', at: 1.5, start: -6, end: 0, height: 5.4, gaps: [] },
   ...[-1.5, 3.5].map(at => ({ axis: 'z', at, start: 0, end: 6, height: 3, gaps: [[2, 4]] })),
