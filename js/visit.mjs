@@ -3,7 +3,7 @@ import { buildHouse } from './scenery.mjs';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
-const controls = document.querySelectorAll('button, select');
+const controls = document.querySelectorAll('header button, header select, #stage button, footer button');
 controls.forEach(control => control.disabled = true);
 
 function fail(message) {
@@ -382,6 +382,41 @@ async function start() {
   resize.observe(stage);
   house.light('day');
   renderer.shadowMap.needsUpdate = true;
+  const morning = $('morning-dialog');
+  const narration = window.speechSynthesis;
+  $('morning-open').onclick = () => {
+    stopTour();
+    tourComplete = false;
+    show('office');
+    morning.showModal();
+  };
+  $('morning-read').onclick = () => {
+    const script = $('morning-text').value.trim();
+    const status = $('morning-status');
+    const voices = narration?.getVoices() ?? [];
+    const voice = voices.find(item => item.localService && item.lang === 'pt-BR')
+      ?? voices.find(item => item.localService && /^pt[-_]/i.test(item.lang));
+    if (!script || !voice) {
+      status.textContent = script ? 'A leitura em voz alta requer uma voz local em português. Você pode ler o roteiro acima.' : 'Cole o roteiro para iniciar.';
+      return;
+    }
+    narration.cancel();
+    const utterance = new SpeechSynthesisUtterance(script);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    status.textContent = 'Leitura iniciada.';
+    utterance.onend = () => { status.textContent = 'Leitura concluída.'; };
+    utterance.onerror = event => {
+      if (!['canceled', 'interrupted'].includes(event.error)) status.textContent = 'A leitura em voz alta falhou.';
+    };
+    narration.speak(utterance);
+  };
+  $('morning-stop').onclick = () => {
+    narration?.cancel();
+    $('morning-status').textContent = 'Leitura interrompida.';
+  };
+  morning.addEventListener('close', () => narration?.cancel());
+
   const handoff = new URLSearchParams(location.hash.slice(1));
   const activities = new Map([
     ['morning', ['office', 'Morning Show']],
@@ -394,6 +429,7 @@ async function start() {
     const summary = $('activity-look');
     summary.textContent = `Look escolhido · ${look} | Atividade selecionada · ${activity[1]}`;
     summary.hidden = false;
+    $('morning-open').hidden = handoff.get('activity') !== 'morning';
     show(activity[0]);
   } else {
     show('overview');

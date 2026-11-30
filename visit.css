@@ -46,3 +46,14 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
   #map canvas { width: 43px; height: 46px; }
   #pad { display: flex; }
 }
+
+#morning-dialog {
+  width: min(36rem, calc(100% - 2rem));
+  color: #26372d;
+  background: #f2ebdf;
+  border: 1px solid #9b896f;
+  border-radius: .6rem;
+}
+#morning-dialog::backdrop { background: #101b14a6; }
+#morning-text { display: block; width: 100%; margin-top: .6rem; font: inherit; }
+.morning-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

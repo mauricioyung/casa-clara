@@ -36,11 +36,23 @@
       <div>
         <p id="status" role="status">Vista geral</p>
         <p id="activity-look" hidden></p>
+        <button id="morning-open" type="button" hidden>Abrir Morning Show</button>
         <p id="hint">Arraste para girar. Use a pinça ou os botões para ajustar o zoom.</p>
       </div>
     </div>
     <button id="map" type="button" aria-label="Voltar à vista geral"><canvas width="200" height="220" aria-hidden="true"></canvas></button>
   </footer>
+  <dialog id="morning-dialog" aria-labelledby="morning-title">
+    <h2 id="morning-title">Morning Show no Executivo</h2>
+    <label for="morning-text">Cole o roteiro preparado pela Clara</label>
+    <textarea id="morning-text" rows="9"></textarea>
+    <p id="morning-status" role="status"></p>
+    <div class="morning-actions">
+      <button id="morning-read" type="button">Ler em voz alta</button>
+      <button id="morning-stop" type="button">Parar leitura</button>
+      <form method="dialog"><button>Fechar</button></form>
+    </div>
+  </dialog>
   <script type="module" src="js/visit.mjs"></script>
 </body>
 </html>

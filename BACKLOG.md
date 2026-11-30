@@ -57,3 +57,7 @@ Critério de aceitação: comparar as vistas dos seis ambientes e a implantaçã
 O link Casa em 3D leva o nome do look e a atividade em fragmento de URL. Esportivo entra no Jardim, Noite entra no Lounge e as demais coleções entram no Executivo. A Casa exibe o look e a atividade escolhidos.
 
 O próximo marco requer um avatar rigado e validado contra os três masters Clara V2.0, figurinos compatíveis e uma fonte privada autorizada para o Morning Show. Aceitação: escolher a roupa no Provador, acompanhar a Clara caminhando e sentando no Executivo e acessar o conteúdo real da atividade.
+
+### Roteiro no Executivo
+
+O fluxo de look do dia abre o Morning Show no Executivo. O roteiro colado fica na sessão da página e o áudio usa apenas voz local em português, quando habilitada no aparelho. A fonte automática do roteiro e o avatar com os figurinos continuam pendentes. A busca no Brain Pessoal por GLB não retornou um avatar validado.
