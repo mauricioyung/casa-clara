@@ -25,6 +25,8 @@ async function start() {
   renderer.toneMappingExposure = 1.13;
   stage.prepend(renderer.domElement);
   const canvas = renderer.domElement;
+  const pad = $('pad');
+  const padButtons = [...pad.querySelectorAll('[data-direction]')];
   const house = buildHouse(T, scene);
   const map = $('map').querySelector('canvas');
   const ctx = map.getContext('2d');
@@ -51,6 +53,7 @@ async function start() {
   const direction = {
     forward: [0, 1], back: [0, -1], left: [-1, 0], right: [1, 0],
   };
+  const walkHint = 'Segure uma seta para andar. Arraste a imagem para olhar.';
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const target = new T.Vector3(0, 0.3, -1.65);
   const aim = new T.Vector3();
@@ -89,9 +92,8 @@ async function start() {
     frame = 0;
     const dt = last ? Math.min(0.10, (time - last) / 1000) : 0;
     last = time;
-    const active = new Set([...keys, ...touches.values()]);
+    const active = activeDirections();
     if (walking && index < 0 && active.size) {
-      tourComplete = false;
       let x = 0;
       let z = 0;
       for (const movement of active) {
@@ -99,8 +101,7 @@ async function start() {
         z += direction[movement][1];
       }
       const scale = 2.15 * dt / Math.max(1, Math.hypot(x, z));
-      position = move(position, (Math.sin(yaw) * z + Math.cos(yaw) * x) * scale,
-        (-Math.cos(yaw) * z + Math.sin(yaw) * x) * scale);
+      if (dt && (x || z)) walkBy(x, z, scale);
     }
     if (walking && index < 0 && !tourComplete) {
       const current = roomAt(position.x, position.z) ?? 'entry';
@@ -149,7 +150,7 @@ async function start() {
     $('pad').hidden = !walking || index >= 0;
     $('tour-controls').hidden = index < 0;
     $('hint').textContent = index >= 0 ? 'Use Anterior e Próximo para percorrer os seis ambientes.'
-      : walking ? 'Arraste para olhar. Mova-se pelas setas ou pelas teclas WASD.'
+      : walking ? walkHint
         : 'Arraste para girar. Use a pinça ou os botões para ajustar o zoom.';
   }
 
@@ -162,8 +163,8 @@ async function start() {
       yaw = 0.55;
       pitch = 0.83;
     } else if (key === 'entry') {
-      position = { x: 1, z: 7.05 };
-      yaw = 0;
+      position = { x: 1.25, z: 7.05 };
+      yaw = Math.atan(0.335);
       pitch = 0;
     } else {
       const [x, z, tx, tz, framing = -0.1] = rooms[key].shot;
@@ -197,7 +198,29 @@ async function start() {
     keys.clear();
     touches.clear();
     pointing.clear();
+    updatePad();
     last = 0;
+  }
+
+  function walkBy(x, z, distance) {
+    tourComplete = false;
+    const next = move(position, (Math.sin(yaw) * z + Math.cos(yaw) * x) * distance,
+      (-Math.cos(yaw) * z + Math.sin(yaw) * x) * distance);
+    const hint = next.x === position.x && next.z === position.z
+      ? 'Caminho bloqueado. Vire ou use uma seta lateral.' : walkHint;
+    if ($('hint').textContent !== hint) $('hint').textContent = hint;
+    position = next;
+  }
+
+  function activeDirections() {
+    const active = new Set([...Array.from(keys, key => keyboard[key]), ...touches.values()]);
+    active.delete(null);
+    return active;
+  }
+
+  function updatePad() {
+    const active = activeDirections();
+    for (const button of padButtons) button.toggleAttribute('data-active', active.has(button.dataset.direction));
   }
 
   roomSelect.onchange = () => {
@@ -276,36 +299,53 @@ async function start() {
     requestFrame();
   };
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = event => pointing.delete(event.pointerId);
-  document.querySelectorAll('[data-direction]').forEach(button => {
+  pad.addEventListener('pointerdown', event => {
+    const button = event.target.closest('[data-direction]');
+    if (!walking || index >= 0 || !button || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const movement = button.dataset.direction;
-    button.onpointerdown = event => {
-      if (event.button !== 0) return;
+    touches.set(event.pointerId, movement);
+    updatePad();
+    walkBy(...direction[movement], 0.18);
+    if (button.hasPointerCapture(event.pointerId) || event.pointerType === 'mouse') {
       button.setPointerCapture(event.pointerId);
-      touches.set(event.pointerId, movement);
-      requestFrame();
-    };
-    button.onpointerup = button.onpointercancel = button.onlostpointercapture = event => touches.delete(event.pointerId);
-    function step() {
-      const [x, z] = direction[movement];
-      tourComplete = false;
-      position = move(position, (Math.sin(yaw) * z + Math.cos(yaw) * x) * 0.18,
-        (-Math.cos(yaw) * z + Math.sin(yaw) * x) * 0.18);
-      requestFrame();
     }
-    button.addEventListener('pointerdown', event => { if (event.button === 0) step(); });
-    button.onclick = event => { if (!event.detail) step(); };
+    requestFrame();
+  });
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'touch' || !touches.has(event.pointerId)) return;
+    const button = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-direction]');
+    const movement = pad.contains(button) ? button.dataset.direction : null;
+    if (movement === touches.get(event.pointerId)) return;
+    touches.set(event.pointerId, movement);
+    updatePad();
+    requestFrame();
+  });
+  function releaseMovement(event) {
+    if (touches.delete(event.pointerId)) updatePad();
+  }
+  window.addEventListener('pointerup', releaseMovement);
+  window.addEventListener('pointercancel', releaseMovement);
+  pad.addEventListener('lostpointercapture', releaseMovement);
+  for (const button of padButtons) button.addEventListener('click', event => {
+    if (event.detail || event.pointerType || !walking || index >= 0) return;
+    walkBy(...direction[button.dataset.direction], 0.18);
+    requestFrame();
   });
   window.addEventListener('keydown', event => {
     if (event.code === 'Escape') {
       stopTour();
       clearInput();
     }
-    if (!walking || index >= 0 || !keyboard[event.code] || event.target.closest?.('button,select,a,input')) return;
+    if (!walking || index >= 0 || !keyboard[event.code] || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest?.('select,input,textarea,[contenteditable]')) return;
     event.preventDefault();
-    keys.add(keyboard[event.code]);
+    keys.add(event.code);
+    updatePad();
     requestFrame();
   });
-  window.addEventListener('keyup', event => keys.delete(keyboard[event.code]));
+  window.addEventListener('keyup', event => {
+    if (keys.delete(event.code)) updatePad();
+  });
   window.addEventListener('blur', clearInput);
   document.addEventListener('visibilitychange', () => {
     clearInput();

@@ -99,20 +99,38 @@ def visit(browser, base, viewport, output, mobile=False):
         click("#mode")
         expect(page.locator("#status")).to_have_text("Entrada sul")
         forward = page.get_by_role("button", name="Andar para frente")
-        for _ in range(8):
-            forward.tap()
-        expect(page.locator("#status")).to_have_text("Laboratório")
+        right = page.get_by_role("button", name="Andar à direita")
+        forward.tap()
+        expect(forward).not_to_have_attribute("data-active", "")
+        def touch_point(button):
+            box = button.bounding_box()
+            return {"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2, "id": 1}
+        session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [touch_point(forward)]})
+        try:
+            expect(forward).to_have_attribute("data-active", "")
+            expect(page.locator("#status")).to_have_text("Laboratório", timeout=8000)
+            session.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [touch_point(right)]})
+            expect(right).to_have_attribute("data-active", "")
+            expect(forward).not_to_have_attribute("data-active", "")
+        finally:
+            session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        expect(right).not_to_have_attribute("data-active", "")
+        stopped = stage.screenshot()
+        page.wait_for_timeout(250)
+        assert stopped == stage.screenshot(), "movement continued after touch release"
     else:
         click("#map")
         click("#mode")
         expect(page.locator("#status")).to_have_text("Entrada sul")
-        page.locator("#mode").evaluate("el => el.blur()")
+        expect(page.locator("#mode")).to_be_focused()
         page.keyboard.down("KeyW")
+        page.keyboard.down("ArrowUp")
+        page.keyboard.up("KeyW")
         try:
             expect(page.locator("#status")).to_have_text("Laboratório", timeout=4000)
         finally:
-            page.keyboard.up("KeyW")
-        # The map marker stops against the lab worktop while W is still held.
+            page.keyboard.up("ArrowUp")
+        # The entry camera points into the aisle and clears the front edge of the worktop.
         marker = """() => {
             const map = document.querySelector('#map canvas');
             const data = map.getContext('2d').getImageData(0, 0, map.width, map.height).data;
@@ -126,14 +144,10 @@ def visit(browser, base, viewport, output, mobile=False):
         }"""
         page.keyboard.down("KeyW")
         try:
-            page.wait_for_function(f"() => ({marker})() <= 176", timeout=15000)
-            page.wait_for_timeout(800)
-            assert 174 < page.evaluate(marker) < 177, "the camera passed through the lab worktop"
-            settled = page.evaluate(marker)
-            page.wait_for_timeout(500)
-            assert abs(settled - page.evaluate(marker)) < 1
+            page.wait_for_function(f"() => ({marker})() < 172", timeout=15000)
         finally:
             page.keyboard.up("KeyW")
+        expect(page.get_by_role("button", name="Andar para frente")).not_to_have_attribute("data-active", "")
 
     click("#map")
     page.wait_for_timeout(180)

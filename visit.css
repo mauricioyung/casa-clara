@@ -27,8 +27,9 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
 .navigation { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 #status { margin: 0; font-weight: 600; }
 #hint { color: #d2cab9; margin: 2px 0 0; font-size: .8rem; }
-#pad { display: grid; grid-template-columns: repeat(3, 44px); gap: 3px; touch-action: none; }
-#pad button { padding: 0; min-height: 35px; touch-action: none; }
+#pad { display: grid; grid-template-columns: repeat(3, 50px); gap: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+#pad button { padding: 0; min-width: 50px; min-height: 48px; font-size: 1.25rem; touch-action: none; }
+#pad button[data-active] { background: #e4d3b2; color: #232b24; border-color: #e4d3b2; }
 #pad button:first-child { grid-column: 2; }
 #pad button:nth-child(2) { grid-column: 1; }
 #map { padding: 2px; background: #e7decd; }
@@ -44,5 +45,4 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid
   h1 { font-size: 22px; margin: 0; }
   #map canvas { width: 43px; height: 46px; }
   #pad { display: flex; }
-  #pad button { min-width: 44px; }
 }
