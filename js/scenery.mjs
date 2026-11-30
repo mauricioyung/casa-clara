@@ -3,7 +3,7 @@ import { walls, solidSections } from './plan.mjs';
 export function buildHouse(T, scene) {
   const material = (color, roughness = 0.78, extras = {}) =>
     new T.MeshStandardMaterial({ color, roughness, ...extras });
-  const textured = (base, grain) => {
+  const textured = (base, grain, mineral = false) => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 256;
     const ctx = canvas.getContext('2d');
@@ -20,14 +20,25 @@ export function buildHouse(T, scene) {
       ctx.bezierCurveTo(x + 8, y + 1, x + 17, y + grain / 4, x + grain, y + 2);
       ctx.stroke();
     }
+    if (mineral) {
+      for (let i = 0; i < 24; i++) {
+        const y = random() * 256;
+        ctx.strokeStyle = i % 3 ? '#6c514416' : '#fff5da35';
+        ctx.lineWidth = 0.45 + random() * 1.45;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(80, y + 11, 165, y - 13, 256, y + 3);
+        ctx.stroke();
+      }
+    }
     const map = new T.CanvasTexture(canvas);
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = 4;
     return material(0xffffff, 0.77, { map });
   };
   const cream = textured('#E9DFCF', 19);
-  const wood = textured('#493225', 100);
-  const stone = textured('#B9AD99', 33);
+  const wood = textured('#503527', 150);
+  const stone = textured('#B5A58D', 28, true);
   const jade = textured('#485747', 8);
   const leather = textured('#A26A46', 12);
   const brass = material(0xa58959, 0.39, { metalness: 0.48 });
@@ -40,7 +51,7 @@ export function buildHouse(T, scene) {
   const lawn = textured('#667355', 13);
   const gravel = textured('#87745b', 15);
   const water = material(0x537a72, 0.29, { metalness: 0.28 });
-  const foliage = [0x47633d, 0x344e36, 0x6c804a, 0x929252].map(color => material(color));
+  const foliage = [0x47633d, 0x344e36, 0x6c804a, 0x81894d].map(color => material(color));
   const books = [0xa8855a, 0x53604b, 0xc8b99c, 0x754b35, 0xd1c1a8, 0x38483e].map(color => material(color));
   const geometries = {
     box: new T.BoxGeometry(),
@@ -169,7 +180,7 @@ export function buildHouse(T, scene) {
     for (let i = 0; i <= modules; i++) box(wood, x, 0.31 + tiers * 0.24, z + i * 0.9, depth, tiers * 0.48, 0.045);
     for (let j = 0; j <= tiers; j++) {
       box(wood, x, 0.33 + j * 0.48, z + modules * 0.45, depth, 0.051, modules * 0.9);
-      if (j % 2 === 0) box(glow, x + (x < 0 ? 0.25 : -0.25), 0.31 + j * 0.48, z + modules * 0.45, 0.018, 0.018, modules * 0.88);
+      if (j < tiers) box(glow, x + (x < 0 ? 0.25 : -0.25), 0.31 + j * 0.48, z + modules * 0.45, 0.018, 0.018, modules * 0.88);
       if (j === tiers) continue;
       for (let i = 0; i < modules; i++) for (let k = 0; k < 5; k++) {
         if ((i + j * 2 + k * 3) % 7 === 0 || (x < 0 && i === 2 && j >= tiers - 2)) continue;
@@ -368,6 +379,11 @@ export function buildHouse(T, scene) {
       understory(x, 6.78 + (i % 3) * 0.87, 0.7 + (i % 4) * 0.22, i);
     }
   }
+  for (const side of [-1, 1]) {
+    for (const [i, z] of [0.94, 3.92, 5.65].entries()) {
+      understory(side * 8.09, z, 1.28 + i * 0.13, i + 1);
+    }
+  }
   gardenTree(-2.25, 8.3, 2.9, 2);
   gardenTree(-0.76, 7.18, 2.36, 3);
   gardenTree(4.47, 8.43, 2.76, 1);
@@ -399,6 +415,7 @@ export function buildHouse(T, scene) {
     sun.intensity = night ? 0.08 : dusk ? 1.65 : 2.4;
     sun.color.set(dusk ? 0xffb173 : 0xffe6c2);
     sun.position.set(dusk ? -12 : -3, dusk ? 6 : 11, -13);
+    glow.emissiveIntensity = night ? 0.78 : dusk ? 0.62 : 0.36;
     scene.background.set(night ? 0x283d4b : dusk ? 0xdbb28b : 0xcdd8cc);
     for (const { lamp, intensity } of lamps) lamp.intensity = intensity * (night ? 2.1 : dusk ? 0.78 : 0.38);
   }

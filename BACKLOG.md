@@ -36,3 +36,12 @@ Os cenários usam geometrias e texturas procedurais. A implantação segue a pla
 | P1 · Direção de arte | Refinar vegetação, tecidos, estofados, luz indireta e escala visual do detalhe em cada ambiente. Conferir objetos fixos e proporções lado a lado com a referência em ambiente privado. | Uma captura antes/depois por ambiente e lista dos detalhes aprovados e pendentes. |
 | P1 · Geometria e visibilidade | Testar rotas completas com a câmera livre em todas as passagens, junto a vidros e cantos. Revisar enquadramentos após rotação do aparelho em cada etapa. | Matriz de rotas e capturas em retrato e paisagem. |
 | P2 · Presença da Clara | Uma eventual integração da personagem usa apenas os masters oficiais aptos para esse uso e passa por validação de rosto, proporções e continuidade. | Comparação privada com os três arquivos oficiais da Clara V2.0. |
+
+## 30/11/2026 · Jardim perimetral e continuidade
+
+O jardim contorna os quatro lados. As vistas de oeste, leste e sul entram pelo Lounge, Café e Laboratório, respectivamente.
+
+- [Antes e depois dos dois lados de cada passagem](docs/visita-continuidade.jpg). As tomadas usam as mesmas câmeras para conferir os eixos e permitem comparar estantes, sofá, lareira, bancada e vista do jardim.
+- Veios mais definidos na nogueira e no travertino, iluminação embutida nas prateleiras e folhagem em primeiro plano junto aos vidros laterais.
+- Critério para concluir P0: percorrer os seis ambientes em Safari num iPhone físico nas duas orientações, soltar os controles durante movimento, testar giro e zoom e verificar retomada após bloquear a tela. Registrar modelo, versão, fluidez observada e vídeo.
+- Próximo ciclo visual: repetir a comparação nos seis ambientes isolados e acrescentar iluminação do jardim à noite, depois de medir o custo em aparelho físico.
