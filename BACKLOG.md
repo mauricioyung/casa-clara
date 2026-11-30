@@ -51,3 +51,9 @@ O jardim contorna os quatro lados. As vistas de oeste, leste e sul entram pelo L
 A fachada oeste do Lounge agora tem vidro baixo e a lareira fica na parede em frente ao sofá. O Executivo e a Biblioteca receberam identificação Casa Clara e plantas nas estantes. O Laboratório ganhou um painel de ideias e vidro ampliado junto à entrada sul, mantendo as divisórias. O Café usa parede lateral contínua e mantém a passagem para a Biblioteca. A cascata fica no jardim norte e a piscina no jardim leste, visível na vista aérea. O passeio mantém seu perímetro anterior.
 
 Critério de aceitação: comparar as vistas dos seis ambientes e a implantação aérea, verificar as passagens e as colisões em desktop e mobile. Próxima ação: validar a fluidez desta revisão no iPhone físico.
+
+## Integração com o Provador
+
+O link Casa em 3D leva o nome do look e a atividade em fragmento de URL. Esportivo entra no Jardim, Noite entra no Lounge e as demais coleções entram no Executivo. A Casa exibe o look e a atividade escolhidos.
+
+O próximo marco requer um avatar rigado e validado contra os três masters Clara V2.0, figurinos compatíveis e uma fonte privada autorizada para o Morning Show. Aceitação: escolher a roupa no Provador, acompanhar a Clara caminhando e sentando no Executivo e acessar o conteúdo real da atividade.

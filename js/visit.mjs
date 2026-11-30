@@ -382,7 +382,22 @@ async function start() {
   resize.observe(stage);
   house.light('day');
   renderer.shadowMap.needsUpdate = true;
-  show('overview');
+  const handoff = new URLSearchParams(location.hash.slice(1));
+  const activities = new Map([
+    ['morning', ['office', 'Morning Show']],
+    ['read', ['lounge', 'Leitura']],
+    ['stretch', ['garden', 'Alongamento']],
+  ]);
+  const activity = activities.get(handoff.get('activity'));
+  const look = handoff.get('look')?.trim().slice(0, 100);
+  if (activity && look) {
+    const summary = $('activity-look');
+    summary.textContent = `Look escolhido · ${look} | Atividade selecionada · ${activity[1]}`;
+    summary.hidden = false;
+    show(activity[0]);
+  } else {
+    show('overview');
+  }
   $('loading').hidden = true;
   controls.forEach(control => control.disabled = false);
 }
