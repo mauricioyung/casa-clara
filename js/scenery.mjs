@@ -45,6 +45,7 @@ export function buildHouse(T, scene) {
   const graphite = material(0x303331);
   const bronze = material(0x61432f, 0.4, { metalness: 0.48 });
   const linen = textured('#DBC9AC', 7);
+  const ember = material(0xffae56, 0.7, { emissive: 0xff701e, emissiveIntensity: 1.2 });
   const glass = material(0xafd0c7, 0.16, { transparent: true, opacity: 0.16, depthWrite: false });
   const glow = material(0xffe2a9, 0.55, { emissive: 0xe6a662, emissiveIntensity: 0.46 });
   const screen = material(0x283d42, 0.48, { emissive: 0x31474c, emissiveIntensity: 0.27 });
@@ -190,15 +191,43 @@ export function buildHouse(T, scene) {
     }
   }
 
+  function signature(x, y, z, rotation, width) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#263c33';
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e9d5a5';
+    ctx.font = '48px Georgia, serif';
+    ctx.fillText('Casa Clara', 256, 82);
+    const map = new T.CanvasTexture(canvas);
+    map.colorSpace = T.SRGBColorSpace;
+    const sign = new T.Mesh(new T.PlaneGeometry(width, width / 4),
+      new T.MeshBasicMaterial({ map }));
+    sign.position.set(x, y, z);
+    sign.rotation.y = rotation;
+    scene.add(sign);
+  }
+
+  function shelfPlant(x, y, z) {
+    cylinder(stone, x, y + 0.074, z, 0.19, 0.15, 0.19);
+    for (let i = 0; i < 5; i++) {
+      soft(foliage[i % 4], x + Math.sin(i * 2) * 0.14, y + 0.18 + i % 3 * 0.055,
+        z + Math.cos(i * 2) * 0.17, 0.18, 0.23, 0.18).rotation.z = Math.sin(i) * 0.55;
+    }
+  }
+
   // E01 · Executivo
   worktop(-4, -3.1, 2.8, 1.1, 0.74, wood, true);
+  cylinder(wood, -4, 0.65, -3.1, 2.72, 0.068, 1.04);
   chair(-4, -1.96);
   shelves(-7.19, -5.35, 5, 7);
   box(graphite, -6.924, 2.06, -1.91, 0.065, 1.04, 1.58);
   box(screen, -6.88, 2.06, -1.91, 0.025, 0.99, 1.53);
-  for (let i = 0; i < 6; i++) {
-    box(i % 2 ? brass : jade, -6.859, 1.79 + (i % 3) * 0.21, -2.35 + Math.floor(i / 3) * 0.69, 0.015, 0.02, 0.48);
-  }
+  signature(-6.85, 2.06, -1.91, Math.PI / 2, 1.46);
+  for (const z of [-4.89, -3.98, -1.31]) shelfPlant(-6.91, 3.71, z);
   box(graphite, -4, 0.95, -3.35, 0.62, 0.37, 0.045);
   box(screen, -4, 0.95, -3.32, 0.58, 0.32, 0.018);
   box(jade, -4.47, 0.752, -3.04, 0.23, 0.024, 0.30);
@@ -220,6 +249,9 @@ export function buildHouse(T, scene) {
 
   // E02 · Biblioteca
   shelves(7.2, -5.65, 5, 9);
+  box(jade, 7.173, 2.26, -0.55, 0.11, 1.35, 0.86);
+  signature(7.11, 2.45, -0.55, -Math.PI / 2, 0.82);
+  for (const z of [-5.27, -2.74, -1.23]) shelfPlant(6.97, 4.66, z);
   chair(6.12, -4.93, -0.35, leather, true);
   cylinder(wood, 6.77, 0.48, -4.3, 0.42, 0.07, 0.42);
   cylinder(brass, 6.77, 0.23, -4.3, 0.18, 0.43, 0.18);
@@ -228,6 +260,10 @@ export function buildHouse(T, scene) {
     const y = 0.23 + i * 0.3;
     line(brass, [6.66 + y * 0.112, y, -3.72 - y * 0.06], [6.66 + y * 0.112, y, -3.12 - y * 0.06], 0.035);
   }
+  soft(leather, 5.9, 0.34, -4.22, 0.57, 0.21, 0.54);
+  cylinder(graphite, 5.9, 0.13, -4.22, 0.33, 0.26, 0.33);
+  soft(stone, 6.77, 0.72, -4.3, 0.28, 0.28, 0.28);
+  ring(brass, 6.77, 0.72, -4.3, 0.166, 0.014).rotation.z = 0.35;
   box(linen, 5.97, 0.016, -4.74, 2.4, 0.027, 2.2);
 
   // E03 · Lounge
@@ -239,15 +275,22 @@ export function buildHouse(T, scene) {
     soft(jade, -6.56, 0.62, z, 0.91, 0.25, 0.82);
     soft(linen, -6.85, 0.86, z, 0.25, 0.42, 0.58).rotation.z = 0.24;
   }
-  for (let i = 0; i < 18; i++) box(wood, -7.385, 1.68, 1.12 + i * 0.23, 0.062, 2.63, 0.078);
+  signature(-4.85, 1.94, 5.886, Math.PI, 1.78);
   box(linen, -6.04, 0.024, 3.18, 0.022, 0.038, 3.55);
   box(linen, -4.06, 0.024, 3.18, 0.022, 0.038, 3.55);
   worktop(-4.9, 2.95, 1.4, 0.8, 0.43, stone, true);
   box(wood, -4.8, 0.446, 2.98, 0.32, 0.031, 0.23);
   box(stone, -4.75, 0.47, 2.98, 0.23, 0.02, 0.17);
-  box(stone, -4.85, 0.55, 5.86, 3.5, 1.1, 0.21);
-  box(graphite, -4.85, 0.54, 5.736, 2.8, 0.36, 0.05);
-  box(glow, -4.85, 0.467, 5.707, 2.44, 0.06, 0.033);
+  box(stone, -1.65, 0.55, 5.15, 0.27, 1.1, 1.63);
+  box(graphite, -1.801, 0.54, 5.15, 0.026, 0.36, 1.44);
+  box(glow, -1.822, 0.467, 5.15, 0.02, 0.06, 1.34);
+  for (let i = 0; i < 13; i++) {
+    const h = 0.047 + Math.abs(Math.sin(i * 2.4)) * 0.16;
+    soft(i % 3 ? ember : glow, -1.836, 0.48 + h / 2, 4.53 + i * 0.103, 0.036, h, 0.08);
+  }
+  for (let i = 0; i < 24; i++) {
+    box(i % 3 ? linen : stone, -5.28, 0.036, 1.4 + i * 0.152, 3.46, 0.004, 0.026);
+  }
 
   // E04 · Laboratório
   worktop(0.55, 3, 2.4, 1.1, 0.82, wood);
@@ -261,6 +304,15 @@ export function buildHouse(T, scene) {
   box(graphite, 1.6, 2.74, 5.875, 3, 0.34, 0.08, cutaway);
   box(screen, 1.6, 2.74, 5.823, 2.95, 0.29, 0.022, cutaway);
   for (let i = 0; i < 7; i++) box(i % 2 ? brass : jade, 0.35 + i * 0.41, 2.74, 5.807, 0.22, 0.045 + i % 3 * 0.044, 0.013, cutaway);
+
+  box(wood, 2.62, 1.79, 5.872, 1.12, 0.7, 0.064, cutaway);
+  for (let i = 0; i < 6; i++) {
+    box([linen, stone, jade][i % 3], 2.29 + i % 3 * 0.31, 1.62 + Math.floor(i / 3) * 0.32,
+      5.825, 0.24, 0.25, 0.02, cutaway);
+    box(brass, 2.29 + i % 3 * 0.31, 1.57 + Math.floor(i / 3) * 0.32,
+      5.81, 0.16, 0.012, 0.008, cutaway);
+  }
+  ring(glow, 0.55, 2.61, 3, 0.62, 0.026).rotation.x = Math.PI / 2;
 
   // E05 · Café
   box(wood, 7.1, 0.47, 2.2, 0.7, 0.94, 3);
@@ -276,6 +328,17 @@ export function buildHouse(T, scene) {
   }
   box(graphite, 7.1, 1.25, 1.36, 0.39, 0.45, 0.68);
   box(brass, 6.895, 1.26, 1.36, 0.035, 0.24, 0.53);
+  box(graphite, 6.82, 1.079, 1.36, 0.24, 0.07, 0.66);
+  for (const z of [1.19, 1.48]) {
+    cylinder(brass, 6.83, 1.22, z, 0.1, 0.12, 0.1);
+    cylinder(linen, 6.72, 1.145, z, 0.09, 0.09, 0.09);
+  }
+  for (let i = 0; i < 34; i++) {
+    box(wood, 6.739, 0.46, 0.77 + i * 0.086, 0.039, 0.79, 0.045);
+  }
+  line(graphite, [5, 2.99, 3], [5, 2.37, 3], 0.021);
+  soft(bronze, 5, 2.28, 3, 0.59, 0.28, 0.59);
+  cylinder(glow, 5, 2.194, 3, 0.49, 0.025, 0.49);
   for (const z of [2.43, 2.71, 2.99]) {
     cylinder(linen, 7.06, 1.073, z, 0.14, 0.092, 0.14);
     ring(linen, 7.06, 1.081, z + 0.07, 0.036, 0.012).rotation.y = Math.PI / 2;
@@ -288,9 +351,18 @@ export function buildHouse(T, scene) {
   cylinder(linen, 5, 0.817, 3, 0.15, 0.11, 0.15);
 
   // E06 · Jardim
+  box(stone, 8.92, 0.024, -0.51, 2.28, 0.08, 6.7);
+  box(water, 8.92, 0.072, -0.51, 1.95, 0.024, 6.26);
+  box(stone, 0.75, 0.84, -9.73, 2.75, 1.68, 0.27);
+  box(graphite, 0.75, 1.34, -9.561, 1.22, 0.075, 0.15);
+  for (let i = 0; i < 18; i++) {
+    box(glass, 0.17 + i * 0.068, 0.67, -9.48 - i % 3 * 0.014,
+      0.068, 1.31 + i % 3 * 0.018, 0.029);
+  }
   box(lawn, 0, -0.075, -8, 15, 0.14, 4);
   for (let i = 0; i < 17; i++) {
-    box(stone, -7 + i * 0.88, 0.007, -6.56 + Math.sin(i * 0.7) * 0.1, 0.77, 0.025, 0.84);
+    box(stone, -7 + i * 0.88, 0.007, -6.56 + Math.sin(i * 0.7) * 0.1,
+      0.63 + i % 3 * 0.067, 0.025, 0.78 + i % 4 * 0.055).rotation.y = Math.sin(i * 2.4) * 0.12;
   }
   box(graphite, 0, -0.024, -9.15, 11.25, 0.09, 1.03);
   box(water, 0, 0.014, -9.15, 10.98, 0.026, 0.83);
@@ -367,9 +439,11 @@ export function buildHouse(T, scene) {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 26; i++) {
       const z = -9.28 + i * 0.72;
+      if (side > 0 && z > -4.1 && z < 3.1) continue;
       understory(side * (8.58 + (i % 3) * 0.48), z, 0.74 + (i % 4) * 0.23, i);
     }
     for (const [i, z] of [-7.4, -1.72, 2.78, 6.74].entries()) {
+      if (side > 0 && z > -4.1 && z < 3.1) continue;
       gardenTree(side * (9.08 + (i % 2) * 0.43), z, (side < 0 ? 3.9 : 3.12) + (i % 2) * 0.4, i);
     }
   }
@@ -381,8 +455,12 @@ export function buildHouse(T, scene) {
   }
   for (const side of [-1, 1]) {
     for (const [i, z] of [0.94, 3.92, 5.65].entries()) {
+      if (side > 0 && z < 3.1) continue;
       understory(side * 8.09, z, 1.28 + i * 0.13, i + 1);
     }
+  }
+  for (const [i, x] of [-6.9, -5.1, -3.7, -1.4, 1.9, 4.3].entries()) {
+    understory(x, -7.41 - i % 2 * 0.41, 0.58 + i % 3 * 0.26, i);
   }
   gardenTree(-2.25, 8.3, 2.9, 2);
   gardenTree(-0.76, 7.18, 2.36, 3);
@@ -398,9 +476,13 @@ export function buildHouse(T, scene) {
   const lamps = [
     [-4, 3.18, -3.1, 18], [6.25, 3.1, -3.2, 14], [-4.9, 2.56, 3, 12],
     [0.55, 2.64, 3, 14], [5.5, 2.6, 2.75, 12], [0.3, 0.64, -8.03, 6],
+    [-2.1, 0.54, 5.15, 3], [-4.8, 0.32, -7.24, 2.3], [4.5, 0.32, -7.3, 2.3],
   ].map(([x, y, z, intensity], i) => {
-    if (i > 0 && i < 5) cylinder(glow, x, y + 0.15, z, 0.32, 0.045, 0.32);
-    if (i === 5) cylinder(graphite, x, 0.12, z, 0.13, 0.24, 0.13);
+    if (i > 0 && i < 4) cylinder(glow, x, y + 0.15, z, 0.32, 0.045, 0.32);
+    if (i === 5 || i > 6) {
+      cylinder(graphite, x, 0.12, z, 0.13, 0.24, 0.13);
+      cylinder(glow, x, 0.247, z, 0.095, 0.026, 0.095);
+    }
     const lamp = new T.PointLight(0xffcf91, intensity, 9);
     lamp.position.set(x, y, z);
     scene.add(lamp);

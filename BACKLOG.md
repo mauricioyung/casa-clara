@@ -45,3 +45,9 @@ O jardim contorna os quatro lados. As vistas de oeste, leste e sul entram pelo L
 - Veios mais definidos na nogueira e no travertino, iluminação embutida nas prateleiras e folhagem em primeiro plano junto aos vidros laterais.
 - Critério para concluir P0: percorrer os seis ambientes em Safari num iPhone físico nas duas orientações, soltar os controles durante movimento, testar giro e zoom e verificar retomada após bloquear a tela. Registrar modelo, versão, fluidez observada e vídeo.
 - Próximo ciclo visual: repetir a comparação nos seis ambientes isolados e acrescentar iluminação do jardim à noite, depois de medir o custo em aparelho físico.
+
+## Revisão da implantação e dos interiores
+
+A fachada oeste do Lounge agora tem vidro baixo e a lareira fica na parede em frente ao sofá. O Executivo e a Biblioteca receberam identificação Casa Clara e plantas nas estantes. O Laboratório ganhou um painel de ideias e vidro ampliado junto à entrada sul, mantendo as divisórias. O Café usa parede lateral contínua e mantém a passagem para a Biblioteca. A cascata fica no jardim norte e a piscina no jardim leste, visível na vista aérea. O passeio mantém seu perímetro anterior.
+
+Critério de aceitação: comparar as vistas dos seis ambientes e a implantação aérea, verificar as passagens e as colisões em desktop e mobile. Próxima ação: validar a fluidez desta revisão no iPhone físico.
