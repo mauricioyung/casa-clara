@@ -97,9 +97,12 @@ export function buildHouse(T, scene) {
       segment(wall, a, b, wall.glass ? glass : cream, wall.height / 2, wall.height, wall.glass ? 0.048 : 0.18, group);
       if (!wall.glass) segment(wall, a, b, wood, 0.075, 0.15, 0.208, group);
     }
-    for (const [a, b] of wall.gaps) {
-      const opening = wall.glass ? 3.05 : 2.5;
-      segment(wall, a, b, wall.glass ? glass : cream, (opening + wall.height) / 2, wall.height - opening, 0.14, group);
+    for (const [a, b, clearHeight] of wall.gaps) {
+      const opening = clearHeight ?? (wall.glass ? 3.05 : 2.5);
+      // Reveal the full span in the roofless view and restore the tall wall above it during the walk.
+      segment(wall, a, b, wall.glass ? glass : cream, (opening + wall.height) / 2,
+        wall.height - opening, 0.14, clearHeight ? roof : group);
+      if (clearHeight) continue;
       for (const edge of [a, b]) segment(wall, edge - 0.028, edge + 0.028, graphite, opening / 2, opening, 0.19, group);
       segment(wall, a, b, graphite, opening, 0.06, 0.18, group);
     }

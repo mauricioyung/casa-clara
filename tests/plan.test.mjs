@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { rooms, tour, canStand, move } from '../js/plan.mjs';
+import { rooms, tour, walls, canStand, move } from '../js/plan.mjs';
 
 test('footprints, elevations and all tour cameras fit the plan', () => {
   const areas = [];
@@ -26,11 +26,27 @@ test('south, interior and two north openings allow walking in both directions', 
   for (const [x, z, dx, dz] of [
     [1, 7.15, 0, -1.6], [-4.5, 0.66, 0, -1.4], [0.25, 0.6, 0, -1.2],
     [5.5, 0.6, 0, -1.2], [-2.2, 3.2, 1.2, 0], [3, 3, 1, 0],
+    [-6.15, 0.65, 0, -1.3], [-2.55, 0.65, 0, -1.3],
+    [4.22, 0.65, 0, -1.3], [6.76, 0.42, 0, -0.76],
     [-4, -5.4, 0, -1.1], [4, -5.4, 0, -1.1],
   ]) {
     const end = move({ x, z }, dx, dz);
     assert.ok(Math.hypot(end.x - x - dx, end.z - z - dz) < 0.001, `Blocked route ${x}, ${z}`);
     const start = move(end, -dx, -dz);
     assert.ok(Math.hypot(start.x - x, start.z - z) < 0.001);
+  }
+});
+
+test('only the approved spans widen and the laboratory keeps its partitions', () => {
+  const divider = walls.find(({ axis, at }) => axis === 'x' && at === 0);
+  assert.deepEqual(divider.gaps, [[-6.8, -2.15, 3], [-0.5, 1], [3.86, 7.12, 3]]);
+  for (const [start, dx, dz] of [
+    [{ x: -0.95, z: 0.65 }, 0, -1.3],
+    [{ x: 1.7, z: 0.65 }, 0, -1.3],
+    [{ x: -1.9, z: 1.35 }, 0.85, 0],
+    [{ x: 3.1, z: 4.1 }, 0.85, 0],
+  ]) {
+    const stop = move(start, dx, dz);
+    assert.ok(Math.hypot(stop.x - start.x, stop.z - start.z) < 0.5);
   }
 });

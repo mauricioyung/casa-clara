@@ -9,6 +9,12 @@
 | PR #1 · `improve/mobile-controls-20261129` · `baed5ba` | Rascunho anterior de controles. Seu histórico é base da Visita 2.2. |
 | Visita 2.2 · `dev/visita-2-2` | Candidato estático com planta, ambientes, percurso, colisões e testes. |
 
+## 30/11/2026 · Aberturas entre ambientes
+
+A visita 3D abre dois vãos sem portas, de 4,65 m entre Executivo e Lounge e de 3,26 m entre Biblioteca e Café. As larguras são dimensões usadas no modelo conceitual. O Laboratório mantém as divisórias, as passagens e a entrada pelo sul.
+
+Os testes de planta percorrem as extremidades dos novos vãos nos dois sentidos e confirmam o bloqueio fora das passagens do Laboratório. Os enquadramentos do Lounge e do Café mostram a ligação correspondente na visita guiada. [Capturas da visita 3D](docs/visita-aberturas.jpg).
+
 ## 29/11/2026 · Visita 2.2
 
 | Entrega | Critério e evidência |

@@ -1,18 +1,18 @@
 export const rooms = {
   office: { name: 'Executivo', bounds: [-7.5, 1.5, -6, 0], height: 5.4, shot: [-1.85, -0.6, -4.8, -5.4, 0.105], color: '#cdb99b' },
   library: { name: 'Biblioteca', bounds: [1.5, 7.5, -6, 0], height: 5.4, shot: [4, -0.85, 5.8, -5.1, 0.055], color: '#d7cbb5' },
-  lounge: { name: 'Lounge', bounds: [-7.5, -1.5, 0, 6], height: 3, shot: [-2.3, 1.35, -6.1, 4.5], color: '#b4bba5' },
+  lounge: { name: 'Lounge', bounds: [-7.5, -1.5, 0, 6], height: 3, shot: [-3.2, 4.9, -4.4, -4.3], color: '#b4bba5' },
   lab: { name: 'Laboratório', bounds: [-1.5, 3.5, 0, 6], height: 3, shot: [-0.75, 1.1, 1.5, 5.4], color: '#c4cbc0' },
-  cafe: { name: 'Café', bounds: [3.5, 7.5, 0, 6], height: 3, shot: [4.35, 5.1, 6.4, 1.35], color: '#d0bda1' },
+  cafe: { name: 'Café', bounds: [3.5, 7.5, 0, 6], height: 3, shot: [4.25, 5.25, 5.56, -4.6], color: '#d0bda1' },
   garden: { name: 'Jardim', bounds: [-7.5, 7.5, -10, -6], shot: [-6.45, -6.65, 1.55, -8.5, 0.205], color: '#94a687' },
 };
 
 export const tour = ['lab', 'lounge', 'office', 'garden', 'library', 'cafe'];
 
-// Each run includes the openings visible on the concept plan, in world metres.
+// Each gap has a start, end and, for unframed openings, a clear height in metres.
 export const walls = [
   { axis: 'x', at: 6, start: -7.5, end: 7.5, height: 3, gaps: [[0, 2]] },
-  { axis: 'x', at: 0, start: -7.5, end: 7.5, height: 5.4, gaps: [[-5.55, -3.5], [-0.5, 1], [4.5, 6.55]] },
+  { axis: 'x', at: 0, start: -7.5, end: 7.5, height: 5.4, gaps: [[-6.8, -2.15, 3], [-0.5, 1], [3.86, 7.12, 3]] },
   { axis: 'x', at: -6, start: -7.5, end: 7.5, height: 5.4, gaps: [[-5.55, -2.5], [2.5, 5.5]], glass: true },
   ...[-7.5, 7.5].flatMap(at => [
     { axis: 'z', at, start: -6, end: 0, height: 5.4, gaps: [] },
